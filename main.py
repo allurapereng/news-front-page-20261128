@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-THE WORLD IN ONE PAGE — Saturday 28 November 2026.  (v2)
+THE WORLD IN ONE PAGE — Saturday 28 November 2026.  (v3)
 
 Renders one 1024x1024 front page of the day's world news to entry.png.
 
@@ -34,17 +34,31 @@ import sys
 # --------------------------------------------------------------------------
 
 DATE_LINE = "SATURDAY 28 NOVEMBER 2026"
-EYEBROW = "THE WORLD IN ONE PAGE — 40 STORIES · 13 PAINTED SCENES · ONE DAY"
+EYEBROW = ("THE WORLD IN ONE PAGE — 40 STORIES · 13 PAINTED SCENES · "
+           "7 REGIONS · ONE DAY")
 STRAP = ("Every story was reported on Saturday 28 November 2026 — "
          "claims labelled, dates checked")
+DECK = ("Taiwan votes to end its nuclear-free policy, Victoria changes "
+        "government, a blast beside an Afghan school, and quakes under "
+        "Kamchatka and Los Angeles")
+TIMELINE_LABEL = "SATURDAY IN UTC"
+TIMELINE = ("≈05:30 Kunar blast · 08:00 Taiwan polls close · "
+            "≈09:30 Victoria concession · 13:15 Kamchatka quake · "
+            "17:30 Los Angeles quake · 20:00 Libertadores kick-off")
 
-HERO_ASSET = "hero-parade.jpg"
-HERO_TAG = "NEW YORK · AMERICAS"
-HERO_HEADLINE = "MACY'S 100TH PARADE MARCHES — ON SATURDAY"
-HERO_CAPTION = ("First postponement in its 100 years: 54 mph gusts, a record "
-                "2.18 in of rain; Saturday's sky was clear. (AP/WSJ)")
+# Hero card: the Taiwan referendum, with its YES/NO vote bar.
+HERO_ASSET = "taiwan.jpg"
+HERO_TAG = "TAIPEI · EAST ASIA"
+HERO_HEADLINE = "TAIWAN VOTERS END NUCLEAR-FREE POLICY"
+HERO_YES = "YES 61.99%"
+HERO_NO = "NO 38.01%"
+HERO_YES_FRAC = 0.6199
+HERO_NOTE = ("YES = 37.17% of eligible voters — clears the 25% legal "
+             "threshold")
+HERO_CAPTION = ("7,434,677 yes to 4,557,768 no; turnout 62.79%. "
+                "No restart date is set. (CEC)")
 
-LEAD_EYEBROW = "LEAD STORY · MIDDLE EAST"
+LEAD_EYEBROW = "LEAD STORY · JERUSALEM · MIDDLE EAST"
 LEAD_HEADLINE = "NETANYAHU OFFERS RIVAL FIRST TURN AS PM"
 LEAD_BODY = ("Netanyahu offered Gadi Eisenkot the first turn as prime minister "
              "in a rotation unity government, citing 'existential danger'. "
@@ -54,55 +68,56 @@ LEAD_CHIP_LABEL = "Likud's vote margin over Eisenkot's Yashar"
 
 # (asset, place tag, headline, caption, accent)
 CARDS_A = [
-    ("kunar.jpg", "KUNAR · ASIA-PACIFIC",
+    ("kunar.jpg", "ASADABAD · SOUTH ASIA",
      "BLAST AT AFGHAN SCHOOL KILLS CHILDREN",
      "Explosion by Shagai Middle School, Asadabad. First reports: 10 dead, "
      "110 hurt — later counts ran higher. (AP/CNN)", (255, 107, 107)),
-    ("drones.jpg", "UKRAINE · EUROPE",
+    ("drones.jpg", "KYIV · EUROPE",
      "DRONE NIGHT OVER UKRAINE",
      "Kyiv: Russia launched 162 drones, 141 downed. Moscow claims 1,246 "
      "Ukrainian drones downed. Both are claims. (AP)", (157, 123, 255)),
-    ("quake.jpg", "LOS ANGELES · AMERICAS",
+    ("quake.jpg", "LOS ANGELES · NORTH AMERICA",
      "QUAKE SWARM SHAKES LOS ANGELES",
      "Magnitude 5.0 off Manhattan Beach, 90+ aftershocks, glass down at "
      "LAX, piers closed — no major damage. (USGS/CNN)", (255, 184, 77)),
 ]
 
-# Row B: three image cards + one text-led referendum card.
+# Row B: three image cards + one text-led Taiwan local-vote card (seat bar).
 CARDS_B = [
-    ("taiwan.jpg", "TAIWAN · ASIA-PACIFIC",
-     "TAIWAN VOTE: KMT 11, DPP 10",
-     "All 22 races counted: Taipei held by the KMT, Taichung flips to the "
-     "DPP, Yunlin decided by 173 votes. (Focus Taiwan)", (55, 224, 255)),
-    ("victoria.jpg", "VICTORIA · AUSTRALIA",
+    ("hero-parade.jpg", "NEW YORK · NORTH AMERICA",
+     "MACY'S 100TH PARADE MARCHES — ON SATURDAY",
+     "First postponement in its 100 years: 54 mph gusts, a record 2.18 in "
+     "of rain; Saturday's sky was clear. (AP/WSJ)", (55, 224, 255)),
+    ("victoria.jpg", "MELBOURNE · OCEANIA",
      "COALITION LANDSLIDE ENDS LABOR'S VICTORIA ERA",
      "Twelve years of Labor rule end. Jess Wilson, 36, becomes the 51st "
      "premier; Carroll loses his own seat. (ABC)", (80, 230, 160)),
-    ("palmeiras.jpg", "MONTEVIDEO · AMERICAS",
+    ("palmeiras.jpg", "MONTEVIDEO · SOUTH AMERICA",
      "PALMEIRAS LIFT FOURTH LIBERTADORES CROWN",
      "A 1–0 win over Estudiantes, Ramón Sosa scoring, sends Palmeiras to "
      "the Intercontinental Cup. (Match reports)", (120, 220, 120)),
 ]
-REF_TAG = "TAIWAN · REFERENDUM"
-REF_STAT = "61.99%"
-REF_STAT_LABEL = "vote YES — nuclear-free policy ends"
-REF_HEADLINE = "TAIWAN VOTERS END NUCLEAR-FREE POLICY"
-REF_CAPTION = ("7,434,677 yes to 4,557,768 no; turnout 62.79%. "
-               "No restart date is set. (CEC)")
+KMT_TAG = "TAIPEI · EAST ASIA"
+KMT_HEADLINE = "TAIWAN VOTE: KMT 11, DPP 10"
+KMT_SEATS_LABEL = "KMT 11 · DPP 10 · INDEP 1 — ALL 22 RACES"
+KMT_CAPTION = ("All 22 races counted: Taipei held by the KMT, Taichung "
+               "flips to the DPP, Yunlin decided by 173 votes. "
+               "(Focus Taiwan)")
 
 # Mini scene cards: (asset, place tag, headline, accent)
 MINIS = [
-    ("panda.jpg", "BOGOR", "PANDA RIO TURNS ONE IN BOGOR", (255, 150, 200)),
-    ("brentford.jpg", "MANCHESTER", "BRENTFORD THRASH MAN UNITED 4–0",
-     (255, 107, 107)),
-    ("hockey.jpg", "BHOPAL", "INDIA WOMEN TAKE HOCKEY CROWN 3–1",
+    ("panda.jpg", "BOGOR · SOUTHEAST ASIA", "PANDA RIO TURNS ONE IN BOGOR",
+     (255, 150, 200)),
+    ("brentford.jpg", "MANCHESTER · EUROPE",
+     "BRENTFORD THRASH MAN UNITED 4–0", (255, 107, 107)),
+    ("hockey.jpg", "BHOPAL · SOUTH ASIA", "INDIA WOMEN TAKE HOCKEY CROWN 3–1",
      (80, 230, 160)),
-    ("kamchatka.jpg", "KAMCHATKA", "DEEP M6.7 QUAKE UNDER KAMCHATKA",
-     (255, 184, 77)),
-    ("cable.jpg", "HO CHI MINH CITY", "VIETNAM–SINGAPORE CABLE: 2,500 KM, "
-     "600 TBPS", (55, 224, 255)),
-    ("simandou.jpg", "GUINEA", "GUINEA VOTES SIMANDOU FUND: 30% OF REVENUE",
-     (157, 123, 255)),
+    ("kamchatka.jpg", "KAMCHATKA · NORTH ASIA",
+     "DEEP M6.7 QUAKE UNDER KAMCHATKA", (255, 184, 77)),
+    ("cable.jpg", "HO CHI MINH CITY · SOUTHEAST ASIA",
+     "VIETNAM–SINGAPORE CABLE: 2,500 KM, 600 TBPS", (55, 224, 255)),
+    ("simandou.jpg", "GUINEA · WEST AFRICA",
+     "GUINEA VOTES SIMANDOU FUND: 30% OF REVENUE", (157, 123, 255)),
 ]
 
 NUMBERS_TITLE = "THE DAY IN NUMBERS"
@@ -175,7 +190,8 @@ DATE_CHECK_TEXT = ("Kenya cult leader guilty over 123 deaths (verdict Fri 27 Nov
                    "Monday (previewed Sat)")
 HOW_SURE = ("HOW SURE: both sides' drone figures are printed as claims; tolls "
             "that differ between reports say so on the card. Sources: Reuters · "
-            "AP · CNN · ABC · Focus Taiwan · USGS · MSF · Xinhua · BBC Sport")
+            "AP · CNN · ABC · Focus Taiwan · USGS · MSF · Xinhua · BBC Sport "
+            "· ≈ approx. time")
 
 # --------------------------------------------------------------------------
 # World map data: simplified continent outlines (lon, lat) and story pins.
@@ -334,13 +350,22 @@ _FONT_DIRS = ["/usr/share/fonts/truetype/dejavu/",
 _font_cache = {}
 
 
-def _font(size, bold=False):
-    """DejaVu Sans at `size` final-scale px (scaled by SS). Cached."""
-    key = (int(size * SS), bold)
+def _font(size, bold=False, italic=False):
+    """DejaVu Sans at `size` final-scale px (scaled by SS). Cached.
+
+    Italic uses Liberation Sans Italic (DejaVu ships no oblique Sans);
+    if no italic face is found it falls back to the upright face."""
+    key = (int(size * SS), bold, italic)
     if key in _font_cache:
         return _font_cache[key]
-    names = ["DejaVuSans-Bold.ttf"] if bold else ["DejaVuSans.ttf"]
-    names.append("LiberationSans-Bold.ttf" if bold else "LiberationSans-Regular.ttf")
+    if italic and bold:
+        names = ["LiberationSans-BoldItalic.ttf", "DejaVuSans-Bold.ttf"]
+    elif italic:
+        names = ["LiberationSans-Italic.ttf", "DejaVuSans.ttf"]
+    elif bold:
+        names = ["DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf"]
+    else:
+        names = ["DejaVuSans.ttf", "LiberationSans-Regular.ttf"]
     f = None
     for d in _FONT_DIRS:
         for n in names:
@@ -361,6 +386,23 @@ def _font(size, bold=False):
 
 def _tw(draw, text, size, bold=False):
     return draw.textlength(text, font=_font(size, bold))
+
+
+def _tw_i(draw, text, size, bold=False):
+    return draw.textlength(text, font=_font(size, bold, italic=True))
+
+
+def _text_i(d, x, y, text, size, color=INK, bold=False):
+    d.text((x * SS, y * SS), text, font=_font(size, bold, italic=True),
+           fill=color)
+
+
+def fit_single_i(draw, text, size, maxw, bold=False, min_size=9):
+    """fit_single for italic text. Returns the size used."""
+    s = size
+    while s > min_size and _tw_i(draw, text, s, bold) > maxw * SS:
+        s -= 0.5
+    return s
 
 
 def wrap_text(draw, text, size, maxw, bold=False):
@@ -520,10 +562,10 @@ def _card(d, base, x, y, w, h, card, img_h, hsize, csize):
 def _mini(d, base, x, y, w, h, mini):
     asset, tag, headline, accent = mini
     _panel(d, x, y, w, h)
-    paste_cover(base, asset, (x + 6, y + 6, w - 12, 40), tag, accent)
+    paste_cover(base, asset, (x + 6, y + 6, w - 12, 36), tag, accent)
     hs, hlines = fit_lines(d, headline, 10.5, w - 14, 3, bold=True,
                            min_size=9)
-    cy = y + 52
+    cy = y + 48
     for ln in hlines:
         _text(d, x + 7, cy, ln, hs, INK, True)
         cy += 12
@@ -546,7 +588,7 @@ def _rich_line(d, x, y, headline, gloss, maxw):
     d.text((x * SS, y * SS), headline, font=fb, fill=INK)
     if g:
         d.text((x * SS + hw, y * SS), sep + g, font=fr, fill=MUTED)
-    return y + 12.8
+    return y + 12.3
 
 
 def draw_map(d, x, y, w, h):
@@ -603,91 +645,123 @@ def render_pil():
     M = 20                      # margin
     CW = W - 2 * M              # content width = 984
 
-    # ---------------- masthead (10..104) ----------------
+    # ---------------- masthead (8..122) ----------------
     es = fit_single(d, EYEBROW, 13, CW, bold=True)
-    _text(d, M, 10, EYEBROW, es, CYAN, True)
-    ds = fit_single(d, DATE_LINE, 54, CW, bold=True)
-    _text(d, M, 27, DATE_LINE, ds, INK, True)
-    _text(d, M, 86, STRAP, 11.5, MUTED)
-    d.line([(M * SS, 102 * SS), ((M + CW) * SS, 102 * SS)], fill=CYAN, width=SS)
-    d.line([(M * SS, 104 * SS), ((M + CW) * SS, 104 * SS)],
+    _text(d, M, 8, EYEBROW, es, CYAN, True)
+    ds = fit_single(d, DATE_LINE, 46, CW, bold=True)
+    _text(d, M, 24, DATE_LINE, ds, INK, True)
+    dks = fit_single_i(d, DECK, 11.5, CW)
+    _text_i(d, M, 73, DECK, dks, MUTED)
+    _text(d, M, 89, STRAP, 10.5, MUTED)
+    _text(d, M, 103, TIMELINE_LABEL, 10, CYAN, True)
+    tlw = _tw(d, TIMELINE_LABEL, 10, True) / SS
+    ts = fit_single(d, TIMELINE, 10, CW - tlw - 10, min_size=8.5)
+    _text(d, M + tlw + 10, 103, TIMELINE, ts, INK)
+    d.line([(M * SS, 120 * SS), ((M + CW) * SS, 120 * SS)], fill=CYAN, width=SS)
+    d.line([(M * SS, 122 * SS), ((M + CW) * SS, 122 * SS)],
            fill=(55, 224, 255, 60), width=SS)
 
-    # ---------------- hero row (110..238) ----------------
-    paste_cover(img, HERO_ASSET, (M, 110, 580, 128), HERO_TAG, CYAN)
-    bar = Image.new("RGBA", (580 * SS, 42 * SS), (4, 8, 16, 228))
-    img.paste(bar, (M * SS, 196 * SS), bar)
-    d.line([(M * SS, 196 * SS), ((M + 580) * SS, 196 * SS)], fill=CYAN, width=SS)
-    hs = fit_single(d, HERO_HEADLINE, 15, 580 - 24, bold=True, min_size=12.5)
-    _text(d, M + 12, 201, HERO_HEADLINE, hs, INK, True)
-    _para(d, M + 12, 221, HERO_CAPTION, 9.5, 580 - 24, 11.5, MUTED,
+    # ---------------- hero: Taiwan referendum card (128..286) -------------
+    hx, hy, hw, hh = M, 128, 580, 158
+    _panel(d, hx, hy, hw, hh)
+    paste_cover(img, HERO_ASSET, (hx + 8, hy + 8, hw - 16, 56), HERO_TAG, CYAN)
+    _tag_chip(d, hx + 14, hy + 14, HERO_TAG, CYAN)
+    hs = fit_single(d, HERO_HEADLINE, 17, hw - 20, bold=True, min_size=13)
+    _text(d, hx + 10, hy + 70, HERO_HEADLINE, hs, INK, True)
+    # YES/NO vote bar (share of valid ballots)
+    vx, vy, vw, vh = hx + 10, hy + 96, hw - 20, 17
+    yw = vw * HERO_YES_FRAC
+    d.rounded_rectangle([vx * SS, vy * SS, (vx + vw) * SS, (vy + vh) * SS],
+                        radius=4 * SS, fill=(40, 54, 78))
+    d.rounded_rectangle([vx * SS, vy * SS, (vx + yw) * SS, (vy + vh) * SS],
+                        radius=4 * SS, fill=CYAN)
+    d.rectangle([(vx + yw - 4) * SS, vy * SS, (vx + yw) * SS,
+                 (vy + vh) * SS], fill=CYAN)
+    _text(d, vx + 7, vy + 3.5, HERO_YES, 9.5, (4, 20, 28), True)
+    _text(d, vx + vw - _tw(d, HERO_NO, 9.5, True) / SS - 7, vy + 3.5,
+          HERO_NO, 9.5, INK, True)
+    _text(d, hx + 10, hy + 119, HERO_NOTE, 9.5, MUTED)
+    _para(d, hx + 10, hy + 134, HERO_CAPTION, 9.5, hw - 20, 11.5, MUTED,
           max_lines=1)
 
+    # lead rail (Netanyahu) beside the hero
     rx, rw = 616, 388
-    _panel(d, rx, 110, rw, 128)
-    _text(d, rx + 14, 120, LEAD_EYEBROW, 10.5, CYAN, True)
+    _panel(d, rx, 128, rw, 158)
+    _text(d, rx + 14, 138, LEAD_EYEBROW, 10.5, CYAN, True)
     ls, llines = fit_lines(d, LEAD_HEADLINE, 19, rw - 28, 2, bold=True,
                            min_size=15)
-    ly = 138
+    ly = 156
     for ln in llines:
         _text(d, rx + 14, ly, ln, ls, INK, True)
         ly += 22.5
     _para(d, rx + 14, ly + 2, LEAD_BODY, 10.5, rw - 28, 12.5, MUTED,
           max_lines=3)
-    d.line([((rx + 14) * SS, 214 * SS), ((rx + rw - 14) * SS, 214 * SS)],
+    d.line([((rx + 14) * SS, 252 * SS), ((rx + rw - 14) * SS, 252 * SS)],
            fill=PANEL_LINE, width=SS)
-    _text(d, rx + 14, 219, LEAD_CHIP_NUM, 14.5, AMBER, True)
-    _text(d, rx + 14 + _tw(d, LEAD_CHIP_NUM, 14.5, True) / SS + 8, 222.5,
+    _text(d, rx + 14, 257, LEAD_CHIP_NUM, 14.5, AMBER, True)
+    _text(d, rx + 14 + _tw(d, LEAD_CHIP_NUM, 14.5, True) / SS + 8, 260.5,
           LEAD_CHIP_LABEL, 9.5, MUTED)
 
-    # ---------------- card row A (246..390) ----------------
+    # ---------------- card row A (292..428) ----------------
     col_x = [M, M + 334, M + 668]
     for cx, card in zip(col_x, CARDS_A):
-        _card(d, img, cx, 246, 318, 144, card, 54, 15, 9.5)
+        _card(d, img, cx, 292, 318, 136, card, 50, 15, 9.5)
 
-    # ---------------- card row B (398..542) ----------------
+    # ---------------- card row B (434..570) ----------------
     bx = [M, M + 248, M + 496, M + 744]
     for cx, card in zip(bx[:3], CARDS_B):
-        _card(d, img, cx, 398, 240, 144, card, 50, 12.5, 9)
-    # referendum text card
+        _card(d, img, cx, 434, 240, 136, card, 48, 12.5, 9)
+    # Taiwan local-vote text card with seat bar
     cx = bx[3]
-    _panel(d, cx, 398, 240, 144)
-    _tag_chip(d, cx + 10, 406, REF_TAG, AMBER)
-    _text(d, cx + 10, 426, REF_STAT, 30, AMBER, True)
-    _text(d, cx + 10, 459, REF_STAT_LABEL, 9.5, MUTED)
-    hs, hlines = fit_lines(d, REF_HEADLINE, 12.5, 220, 2, bold=True,
+    _panel(d, cx, 434, 240, 136)
+    _tag_chip(d, cx + 10, 442, KMT_TAG, CYAN)
+    sx, sy, sw, sh = cx + 10, 466, 220, 13
+    kw = sw * 11 / 22.0
+    dw = sw * 10 / 22.0
+    d.rounded_rectangle([sx * SS, sy * SS, (sx + sw) * SS, (sy + sh) * SS],
+                        radius=3 * SS, fill=FAINT)
+    d.rounded_rectangle([sx * SS, sy * SS, (sx + kw + dw) * SS,
+                         (sy + sh) * SS], radius=3 * SS, fill=(80, 230, 160))
+    d.rectangle([((sx + kw + dw) - 3) * SS, sy * SS, (sx + kw + dw) * SS,
+                 (sy + sh) * SS], fill=(80, 230, 160))
+    d.rounded_rectangle([sx * SS, sy * SS, (sx + kw) * SS, (sy + sh) * SS],
+                        radius=3 * SS, fill=CYAN)
+    d.rectangle([((sx + kw) - 3) * SS, sy * SS, (sx + kw) * SS,
+                 (sy + sh) * SS], fill=CYAN)
+    _text(d, cx + 10, 483, KMT_SEATS_LABEL, 9, MUTED)
+    hs, hlines = fit_lines(d, KMT_HEADLINE, 12.5, 220, 2, bold=True,
                            min_size=10.5)
-    cy = 474
+    cy = 498
     for ln in hlines:
         _text(d, cx + 10, cy, ln, hs, INK, True)
         cy += 14.5
-    _para(d, cx + 10, cy + 2, REF_CAPTION, 9, 220, 11.5,
-          MUTED, max_lines=2)
+    _para(d, cx + 10, cy + 2, KMT_CAPTION, 9, 220, 11.5,
+          MUTED, max_lines=3)
 
-    # ---------------- mini scene row (550..654) ----------------
+    # ---------------- mini scene row (576..672) ----------------
     mx = [M + i * 165 for i in range(6)]
     for cx, mini in zip(mx, MINIS):
-        _mini(d, img, cx, 550, 159, 104, mini)
+        _mini(d, img, cx, 576, 159, 96, mini)
 
-    # ---------------- map + numbers band (662..786) ----------------
-    draw_map(d, M, 662, 560, 124)
+    # ---------------- map + numbers band (678..794) ----------------
+    draw_map(d, M, 678, 560, 116)
     nx, nw = 592, 412
-    _panel(d, nx, 662, nw, 124)
-    _text(d, nx + 12, 669, NUMBERS_TITLE, 11, CYAN, True)
-    d.line([((nx + 12) * SS, 686 * SS), ((nx + nw - 12) * SS, 686 * SS)],
+    _panel(d, nx, 678, nw, 116)
+    _text(d, nx + 12, 685, NUMBERS_TITLE, 11, CYAN, True)
+    d.line([((nx + 12) * SS, 702 * SS), ((nx + nw - 12) * SS, 702 * SS)],
            fill=PANEL_LINE, width=SS)
     colw = (nw - 24) / 2.0
     for i, (num, label) in enumerate(NUMBERS):
         cx = nx + 12 + (i % 2) * colw
-        cy = 692 + (i // 2) * 23.5
+        cy = 708 + (i // 2) * 22.5
         ns = fit_single(d, num, 15.5, 74, bold=True, min_size=11)
         _text(d, cx, cy, num, ns, AMBER, True)
         lw = _tw(d, num, ns, True) / SS
         _para(d, cx + lw + 6, cy + 2.5, label, 8.5, colw - lw - 12, 9.5,
               MUTED, max_lines=2)
 
-    # ---------------- briefs (794..954) ----------------
-    by = 794
+    # ---------------- briefs (800..958) ----------------
+    by = 800
     _text(d, M, by, BRIEFS_TITLE, 11.5, CYAN, True)
     d.line([(M * SS, (by + 17) * SS), ((M + CW) * SS, (by + 17) * SS)],
            fill=PANEL_LINE, width=SS)
@@ -698,9 +772,9 @@ def render_pil():
         for headline, gloss in col:
             cy = _rich_line(d, cx, cy, headline, gloss, 472)
 
-    # ---------------- footer: date check + how sure (962..1018) ------------
-    fy = 962
-    d.rounded_rectangle([M * SS, fy * SS, (M + CW) * SS, 1018 * SS],
+    # ---------------- footer: date check + how sure (964..1020) ------------
+    fy = 964
+    d.rounded_rectangle([M * SS, fy * SS, (M + CW) * SS, 1020 * SS],
                         radius=7 * SS, fill=(16, 20, 30),
                         outline=(90, 70, 30), width=SS)
     _text(d, M + 12, fy + 5, DATE_CHECK_LABEL, 9.5, AMBER, True)
@@ -882,24 +956,31 @@ def render_fallback_png():
     dw = fb.text_w(DATE_LINE, 6)
     fb.text((W - dw) // 2, 34, DATE_LINE, 6, INK)
     fb.text(M, 84, STRAP, 2, MUTED)
-    fb.rect(M, 104, CW, 2, CYAN)
+    fb.para(M, 100, DECK, 1, CW, 9, MUTED, max_lines=1)
+    fb.text(M, 109, TIMELINE_LABEL + "  " + TIMELINE, 1, CYAN)
+    fb.rect(M, 118, CW, 2, CYAN)
 
-    # hero panel (procedural: no photos on this path)
-    fb.panel(M, 110, 580, 128)
-    fb.rect(M, 110, 580, 4, CYAN)
-    fb.text(M + 12, 120, HERO_TAG, 1, CYAN)
-    fb.para(M + 12, 136, HERO_HEADLINE, 2, 556, 17, INK, max_lines=2)
-    fb.para(M + 12, 176, HERO_CAPTION, 1, 556, 10, MUTED, max_lines=4)
+    # hero panel: Taiwan referendum (procedural: no photos on this path)
+    fb.panel(M, 122, 580, 116)
+    fb.rect(M, 122, 580, 4, CYAN)
+    fb.text(M + 12, 132, HERO_TAG, 1, CYAN)
+    fb.para(M + 12, 146, HERO_HEADLINE, 2, 556, 17, INK, max_lines=2)
+    fb.rect(M + 12, 186, int(556 * HERO_YES_FRAC), 10, CYAN)
+    fb.rect(M + 12 + int(556 * HERO_YES_FRAC), 186,
+            556 - int(556 * HERO_YES_FRAC), 10, FAINT)
+    fb.text(M + 12, 202, HERO_YES + " / " + HERO_NO + " — " + HERO_NOTE, 1,
+            MUTED)
+    fb.para(M + 12, 216, HERO_CAPTION, 1, 556, 10, MUTED, max_lines=2)
 
     # lead rail
     rx, rw = 616, 388
-    fb.panel(rx, 110, rw, 128)
-    fb.rect(rx, 110, rw, 4, VIOLET)
-    fb.text(rx + 12, 120, LEAD_EYEBROW, 1, CYAN)
-    fb.para(rx + 12, 136, LEAD_HEADLINE, 2, rw - 24, 17, INK, max_lines=2)
-    fb.para(rx + 12, 176, LEAD_BODY, 1, rw - 24, 10, MUTED, max_lines=3)
-    fb.text(rx + 12, 214, LEAD_CHIP_NUM, 2, AMBER)
-    fb.text(rx + 12 + fb.text_w(LEAD_CHIP_NUM, 2) + 8, 218,
+    fb.panel(rx, 122, rw, 116)
+    fb.rect(rx, 122, rw, 4, VIOLET)
+    fb.text(rx + 12, 132, LEAD_EYEBROW, 1, CYAN)
+    fb.para(rx + 12, 146, LEAD_HEADLINE, 2, rw - 24, 17, INK, max_lines=2)
+    fb.para(rx + 12, 184, LEAD_BODY, 1, rw - 24, 10, MUTED, max_lines=3)
+    fb.text(rx + 12, 218, LEAD_CHIP_NUM, 2, AMBER)
+    fb.text(rx + 12 + fb.text_w(LEAD_CHIP_NUM, 2) + 8, 222,
             LEAD_CHIP_LABEL, 1, MUTED)
 
     # card rows (text-only panels on this path)
@@ -919,11 +1000,14 @@ def render_fallback_png():
         fb.para(cx + 10, 464, caption, 1, 220, 10, MUTED, max_lines=7)
     cx = bx[3]
     fb.panel(cx, 398, 240, 144)
-    fb.rect(cx, 398, 240, 3, AMBER)
-    fb.text(cx + 10, 408, REF_TAG, 1, AMBER)
-    fb.text(cx + 10, 424, REF_STAT, 4, AMBER)
-    fb.para(cx + 10, 462, REF_HEADLINE, 2, 220, 17, INK, max_lines=2)
-    fb.para(cx + 10, 500, REF_CAPTION, 1, 220, 10, MUTED, max_lines=4)
+    fb.rect(cx, 398, 240, 3, CYAN)
+    fb.text(cx + 10, 408, KMT_TAG, 1, CYAN)
+    fb.rect(cx + 10, 424, 110, 8, CYAN)
+    fb.rect(cx + 120, 424, 100, 8, (80, 230, 160))
+    fb.rect(cx + 220, 424, 10, 8, FAINT)
+    fb.text(cx + 10, 438, KMT_SEATS_LABEL, 1, MUTED)
+    fb.para(cx + 10, 452, KMT_HEADLINE, 2, 220, 17, INK, max_lines=2)
+    fb.para(cx + 10, 492, KMT_CAPTION, 1, 220, 10, MUTED, max_lines=4)
 
     # mini row (headline-only panels)
     for i, (_a, tag, headline, accent) in enumerate(MINIS):
